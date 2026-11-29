@@ -1,0 +1,121 @@
+{
+  "updatedAt": "2026-11-29T15:42:17-07:00",
+  "metrics": {
+    "steps": {
+      "current": 581,
+      "average7d": 1623.857142857143,
+      "deltaPercent7d": -64.22099058678631
+    },
+    "sleepScore": {
+      "current": 45,
+      "average7d": 49,
+      "deltaPercent7d": -8.16326530612245
+    },
+    "bodyBattery": {
+      "current": 25
+    },
+    "restingHeartRate": {
+      "current": 69,
+      "average7d": 67,
+      "deltaPercent7d": 2.9850746268656714
+    }
+  },
+  "history": {
+    "steps7d": [
+      {
+        "date": "2026-11-23",
+        "value": 1108
+      },
+      {
+        "date": "2026-11-24",
+        "value": 1563
+      },
+      {
+        "date": "2026-11-25",
+        "value": 3170
+      },
+      {
+        "date": "2026-11-26",
+        "value": 1387
+      },
+      {
+        "date": "2026-11-27",
+        "value": 1626
+      },
+      {
+        "date": "2026-11-28",
+        "value": 800
+      },
+      {
+        "date": "2026-11-29",
+        "value": 581
+      }
+    ],
+    "bodyBattery24h": [
+      {
+        "time": "00:00",
+        "value": 18
+      },
+      {
+        "time": "01:00",
+        "value": 22
+      },
+      {
+        "time": "02:00",
+        "value": 22
+      },
+      {
+        "time": "03:00",
+        "value": 23
+      },
+      {
+        "time": "04:00",
+        "value": 24
+      },
+      {
+        "time": "05:00",
+        "value": 25
+      },
+      {
+        "time": "06:00",
+        "value": 27
+      },
+      {
+        "time": "07:00",
+        "value": 28
+      },
+      {
+        "time": "08:00",
+        "value": 31
+      },
+      {
+        "time": "09:00",
+        "value": 31
+      },
+      {
+        "time": "10:00",
+        "value": 29
+      },
+      {
+        "time": "11:00",
+        "value": 28
+      },
+      {
+        "time": "12:00",
+        "value": 28
+      },
+      {
+        "time": "13:00",
+        "value": 27
+      },
+      {
+        "time": "14:00",
+        "value": 26
+      },
+      {
+        "time": "15:00",
+        "value": 25
+      }
+    ]
+  }
+}

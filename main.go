@@ -27,19 +27,23 @@ func PrintTelemetryResponse(steps garmin.Steps, sleep garmin.SleepScore, battery
 	fmt.Println(string(data))
 }
 
+var requestLog = loggers.RequestLogger()
+
 func requestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		logger := loggers.RequestLogger()
-		logger.Info("Request Recieved:",
+
+		requestLog.Info("Request received",
 			"method", r.Method,
 			"path", r.URL.Path,
 			"remote_addr", r.RemoteAddr,
+			"x_forwarded_for", r.Header.Get("X-Forwarded-For"),
+			"x_real_ip", r.Header.Get("X-Real-IP"),
 		)
 
 		next.ServeHTTP(w, r)
 
-		logger.Info("HTTP request completed",
+		requestLog.Info("HTTP request completed",
 			"method", r.Method,
 			"path", r.URL.Path,
 			"duration", time.Since(start),

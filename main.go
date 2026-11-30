@@ -37,7 +37,6 @@ func requestLogger(next http.Handler) http.Handler {
 			"method", r.Method,
 			"path", r.URL.Path,
 			"remote_addr", r.RemoteAddr,
-			"x_forwarded_for", r.Header.Get("X-Forwarded-For"),
 			"x_real_ip", r.Header.Get("X-Real-IP"),
 		)
 

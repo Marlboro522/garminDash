@@ -57,7 +57,7 @@ func (sleepjson *SleepJson) FillSleep(client *http.Client, token string) {
 	}
 }
 
-func (SleepScore *SleepScore)FillSleepScore(sleepjson SleepJson) {
+func (SleepScore *SleepScore) FillSleepScore(sleepjson SleepJson) {
 	if len(sleepjson) == 0 {
 		actLogger.Error("SLEEP: Empty struct")
 		return

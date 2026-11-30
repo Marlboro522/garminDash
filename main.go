@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"garminDash/internal/garmin"
 	"garminDash/internal/loggers"
+	"log"
 	"net/http"
 
 	// "strconv"
@@ -26,30 +27,83 @@ func PrintTelemetryResponse(steps garmin.Steps, sleep garmin.SleepScore, battery
 	fmt.Println(string(data))
 }
 
+func requestLogger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		logger := loggers.RequestLogger()
+		logger.Info("Request Recieved:",
+			"method", r.Method,
+			"path", r.URL.Path,
+			"remote_addr", r.RemoteAddr,
+		)
+
+		next.ServeHTTP(w, r)
+
+		logger.Info("HTTP request completed",
+			"method", r.Method,
+			"path", r.URL.Path,
+			"duration", time.Since(start),
+		)
+	})
+}
+
 func main() {
-	//make the types.
+
+	genLogger := loggers.InfoLogger()
+
 	var accessToken garmin.AccessToken
 	var api garmin.APIAccess
 	if apiresult := api.Populate(); !apiresult {
 		return
 	}
 	//get the access token
-	if tokenResult := accessToken.GetAccessToken(api); !tokenResult {
-		logger.Error("Access token problem")
+	if !accessToken.GetAccessToken(api) {
+		genLogger.Error("Access token problem")
+		return
 	}
 
 	client := &http.Client{
 		Timeout: 10 * time.Second,
 	}
-	stepsDataset := make(garmin.Steps, 7)
-	stepsDataset.FillSteps(client, accessToken)
-	// PrintStepsTelemetry(stepsDataset)
-	jsonForSleep := make(garmin.SleepJson, 7)
-	jsonForSleep.FillSleep(client, accessToken.Token)
-	var sleepData garmin.SleepScore
-	sleepData.FillSleepScore(jsonForSleep)
-	batteryDataset, battery := garmin.FillBattery24h(client, accessToken.Token)
-	heartRateDataset := garmin.GetHeartRate(client, accessToken.Token)
-	PrintTelemetryResponse(stepsDataset, sleepData, batteryDataset, battery, heartRateDataset)
 
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /api/telemetry", telemetryHandler(client, &accessToken))
+
+	server := &http.Server{
+		Addr:         ":8080",
+		Handler:      requestLogger(mux),
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 30 * time.Second,
+	}
+
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		genLogger.Error("MAIN: ListenAndServe failed",
+			"error", err,
+		)
+	}
+}
+
+func telemetryHandler(client *http.Client, accessToken *garmin.AccessToken) http.HandlerFunc {
+	// make the types.
+	return func(w http.ResponseWriter, r *http.Request) {
+		stepsDataset := make(garmin.Steps, 7)
+		stepsDataset.FillSteps(client, *accessToken)
+		// PrintStepsTelemetry(stepsDataset)
+		jsonForSleep := make(garmin.SleepJson, 7)
+		jsonForSleep.FillSleep(client, accessToken.Token)
+		var sleepData garmin.SleepScore
+		sleepData.FillSleepScore(jsonForSleep)
+		batteryDataset, battery := garmin.FillBattery24h(client, accessToken.Token)
+		heartRateDataset := garmin.GetHeartRate(client, accessToken.Token)
+		// PrintTelemetryResponse(stepsDataset, sleepData, batteryDataset, battery, heartRateDataset)
+
+		w.Header().Set("Content-Type", "application/json")
+		// Replace this with your actual Garmin telemetry response.
+		response := garmin.TelemetryResponse(stepsDataset, sleepData, batteryDataset, battery, heartRateDataset)
+
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			log.Println("Failed to encode response:", err)
+		}
+	}
 }

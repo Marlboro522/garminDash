@@ -50,7 +50,7 @@ func (apiAccess *APIAccess) Populate() bool {
 // if the token is invalid, request a new token,
 func (accessToken *AccessToken) GetAccessToken(api APIAccess) bool {
 
-	if accessToken.Token == "" || !accessToken.valid() {
+	if !accessToken.valid() || accessToken.Token == "" {
 		//get a new token
 		client := &http.Client{
 			Timeout: 10 * time.Second,

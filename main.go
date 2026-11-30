@@ -14,6 +14,25 @@ import (
 
 var logger = loggers.InfoLogger()
 
+type spyWriter struct {
+	http.ResponseWriter
+	bytesWritten int
+	statusCode   int
+}
+
+func (w *spyWriter) Write(p []byte) (int, error) {
+	if w.statusCode == 0 {
+		w.statusCode = http.StatusOK
+	}
+	n, err := w.ResponseWriter.Write(p)
+	w.bytesWritten += n
+	return n, err
+}
+func (w *spyWriter) WriteHeader(statusCode int) {
+	w.statusCode = statusCode
+	w.ResponseWriter.WriteHeader(statusCode)
+}
+
 func PrintTelemetryResponse(steps garmin.Steps, sleep garmin.SleepScore, battery24h []garmin.Battery24h, battery garmin.BodyBattery, heartRate garmin.RestingHeartRate) {
 	response := garmin.TelemetryResponse(steps, sleep, battery24h, battery, heartRate)
 
@@ -46,11 +65,15 @@ func requestLogger(next http.Handler) http.Handler {
 			"remote_addr", r.RemoteAddr,
 		)
 
-		next.ServeHTTP(w, r)
+		modifiedResponse := &spyWriter{
+			ResponseWriter: w,
+		}
+		next.ServeHTTP(modifiedResponse, r)
 
 		requestLog.Info("HTTP request completed",
 			"method", r.Method,
 			"path", r.URL.Path,
+			"Response Sent:", modifiedResponse.statusCode,
 			"duration", time.Since(start),
 		)
 	})

@@ -33,11 +33,17 @@ func requestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 
-		requestLog.Info("Request received",
+		clientIP := r.Header.Get("X-Real-IP")
+
+		if clientIP == "" {
+			clientIP = r.RemoteAddr
+		}
+
+		logger.Info("Request Received",
 			"method", r.Method,
 			"path", r.URL.Path,
+			"client_ip", clientIP,
 			"remote_addr", r.RemoteAddr,
-			"x_real_ip", r.Header.Get("X-Real-IP"),
 		)
 
 		next.ServeHTTP(w, r)

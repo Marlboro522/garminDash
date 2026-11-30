@@ -39,7 +39,7 @@ func requestLogger(next http.Handler) http.Handler {
 			clientIP = r.RemoteAddr
 		}
 
-		logger.Info("Request Received",
+		requestLog.Info("Request Received",
 			"method", r.Method,
 			"path", r.URL.Path,
 			"client_ip", clientIP,

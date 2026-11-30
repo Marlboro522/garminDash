@@ -54,32 +54,61 @@ func (steps *Steps) FillSteps(client *http.Client, token AccessToken) {
 }
 
 // helperFunctions
+
 func fillStepsResponse(data Steps) StepsResponse {
 	result := StepsResponse{}
-	//current is the last element of the list.
-	current := data[7].TotalSteps
-	result.Current = current
-	average := 0.00
-	for _, element := range data[:7] {
-		average += float64(element.TotalSteps)
+
+	today := time.Now()
+	todayDate := today.Format("2006-01-02")
+	startDate := today.AddDate(0, 0, -7).Format("2006-01-02")
+
+	var total float64
+	var count int
+
+	for _, step := range data {
+		if step.CalendarDate == todayDate {
+			result.Current = step.TotalSteps
+		} else if step.CalendarDate >= startDate &&
+			step.CalendarDate < todayDate {
+			total += float64(step.TotalSteps)
+			count++
+		}
 	}
-	average /= 7
-	result.Average7d = average
-	if average != 0 {
-		result.DeltaPercent7d =
-			(float64(current) - average) / average * 100
+
+	if count > 0 {
+		result.Average7d = total / float64(count)
+
+		if result.Average7d != 0 {
+			result.DeltaPercent7d =
+				(float64(result.Current) - result.Average7d) /
+					result.Average7d * 100
+		}
 	}
+
+	if count != 7 {
+		actLogger.Warn("STEPS: Incomplete seven-day history",
+			"days_available", count)
+	}
+
 	return result
 }
 
 func fillHistory(data Steps) []Step7d {
+	today := time.Now()
+	todayDate := today.Format("2006-01-02")
+	startDate := today.AddDate(0, 0, -7).Format("2006-01-02")
 
-	steps7d := make([]Step7d, 7)
-	for index, step := range data[1:] {
-		steps7d[index] = Step7d{
-			Date:  step.CalendarDate,
-			Value: step.TotalSteps,
+	steps7d := make([]Step7d, 0, 7)
+
+	for _, step := range data {
+		if step.CalendarDate >= startDate &&
+			step.CalendarDate < todayDate {
+			steps7d = append(steps7d, Step7d{
+				Date:  step.CalendarDate,
+				Value: step.TotalSteps,
+			})
 		}
 	}
+
 	return steps7d
 }

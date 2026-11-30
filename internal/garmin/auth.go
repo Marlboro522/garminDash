@@ -35,16 +35,20 @@ var authLogger = loggers.AuthLogger()
 // Populate the AccessToken and API access struct
 func (apiAccess *APIAccess) Populate() bool {
 
+	// Load .env if available (local development).
 	if err := godotenv.Load(); err != nil {
-		authLogger.Debug("Loading the env failed", "error", err)
-		return false
+		authLogger.Debug("No .env file found, using system environment variables")
 	}
-	if apiAccess.APIKey = os.Getenv("API_KEY"); apiAccess.APIKey == "" {
-		authLogger.Debug("API KEY NOT FOUND")
-		return false
-	}
-	return true
 
+	// Read the API key from the environment.
+	apiAccess.APIKey = os.Getenv("API_KEY")
+
+	if apiAccess.APIKey == "" {
+		authLogger.Error("API KEY NOT FOUND")
+		return false
+	}
+
+	return true
 }
 
 // if the token is invalid, request a new token,

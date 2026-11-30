@@ -1,6 +1,10 @@
 .git
 .gitignore
 .env
+.env.*
+!.env.example
 *.log
 README.md
-/tmp/
+.DS_Store
+bin/
+tmp/

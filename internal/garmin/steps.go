@@ -45,7 +45,6 @@ func (steps *Steps) FillSteps(client *http.Client, token AccessToken) {
 			"error", err)
 		return
 	}
-	err = json.Unmarshal(body, steps)
 	if err := json.Unmarshal(body, steps); err != nil {
 		actLogger.Error("STEPS: JSON unmarshalling failed",
 			"error", err,

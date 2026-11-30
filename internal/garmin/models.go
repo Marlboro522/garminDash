@@ -25,7 +25,7 @@ type SleepJson []struct {
 }
 
 type SleepScore struct {
-	Current        int32   `json:"current"`
+	Current        int   `json:"current"`
 	Average7d      float64 `json:"average7d"`
 	DeltaPercent7d float64 `json:"deltaPercent7d"`
 }

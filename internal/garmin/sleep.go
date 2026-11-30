@@ -62,7 +62,7 @@ func (SleepScore *SleepScore) FillSleepScore(sleepjson SleepJson) {
 		actLogger.Error("SLEEP: Empty struct")
 		return
 	}
-	SleepScore.Current = int32(sleepjson[len(sleepjson)-1].SleepScores.Overall.Value)
+	SleepScore.Current = sleepjson[len(sleepjson)-1].SleepScores.Overall.Value
 
 	average := 0.0
 	for _, data := range sleepjson {

@@ -63,6 +63,8 @@ func requestLogger(next http.Handler) http.Handler {
 			"path", r.URL.Path,
 			"client_ip", clientIP,
 			"remote_addr", r.RemoteAddr,
+			"user_agent", r.UserAgent(),
+			"forwarded_for", r.Header.Get("X-Forwarded-For"),
 		)
 
 		modifiedResponse := &spyWriter{

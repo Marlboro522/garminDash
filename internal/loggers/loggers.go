@@ -46,7 +46,7 @@ func ActivityLogger() *slog.Logger {
 func RequestLogger() *slog.Logger {
 	logFile, err := os.OpenFile("requests.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 	if err != nil {
-		fmt.Println("Unable to opent the actiivity log file.")
+		fmt.Println("Unable to opent the requests log file.")
 	}
 	opts := &slog.HandlerOptions{
 		Level:     slog.LevelInfo,

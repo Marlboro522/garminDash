@@ -100,7 +100,8 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /api/telemetry", telemetryHandler(client, &accessToken))
+	mux.HandleFunc("GET /api/telemetry",
+		telemetryHandler(client, &accessToken, api))
 
 	server := &http.Server{
 		Addr:         ":8080",
@@ -116,9 +117,15 @@ func main() {
 	}
 }
 
-func telemetryHandler(client *http.Client, accessToken *garmin.AccessToken) http.HandlerFunc {
+func telemetryHandler(client *http.Client, accessToken *garmin.AccessToken, api garmin.APIAccess) http.HandlerFunc {
 	// make the types.
 	return func(w http.ResponseWriter, r *http.Request) {
+		//accestoken check
+		if !accessToken.GetAccessToken(api) {
+			http.Error(w, "Authentication failed",
+				http.StatusBadGateway)
+			return
+		}
 		stepsDataset := make(garmin.Steps, 7)
 		stepsDataset.FillSteps(client, *accessToken)
 		// PrintStepsTelemetry(stepsDataset)

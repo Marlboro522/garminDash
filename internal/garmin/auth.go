@@ -94,16 +94,20 @@ func (accessToken *AccessToken) GetAccessToken(api APIAccess) bool {
 		//split the token into its parts of JWT
 		tokenSplits := strings.Split(accessToken.Token, ".")
 		// fmt.Printf("%s is the part of the jwt\n", tokenSplits[1])
-		decodedPart, err := base64.RawURLEncoding.DecodeString(tokenSplits[1])
+		decodedPart, err := base64.RawURLEncoding.DecodeString(
+			tokenSplits[1],
+		)
+
 		if err != nil {
-			authLogger.Error("decoding failed",
-				"error", err)
+			authLogger.Error("Decoding failed", "error", err)
+			return false
 		}
+
 		var claims TokenClaims
-		err = json.Unmarshal(decodedPart, &claims)
-		if err != nil {
-			authLogger.Error("Unmarshall error",
-				"error:", err)
+
+		if err := json.Unmarshal(decodedPart, &claims); err != nil {
+			authLogger.Error("Unmarshal failed", "error", err)
+			return false
 		}
 		accessToken.ExpiresAt = time.Unix(claims.Exp, 0)
 		authLogger.Info("New Access token Created")
@@ -115,7 +119,7 @@ func (accessToken *AccessToken) GetAccessToken(api APIAccess) bool {
 }
 
 func (accessToken AccessToken) valid() bool {
-	// if time now is with in 5 minutes of the expiration then we are good.
-	timeNow := time.Now()
-	return timeNow.Before(accessToken.ExpiresAt)
+	return time.Now().
+		Add(5 * time.Minute).
+		Before(accessToken.ExpiresAt)
 }
